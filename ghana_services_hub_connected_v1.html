@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ghana Services Hub</title>
+<style>
+:root{--navy:#071b3a;--gold:#f4bd19;--ink:#17243a;--muted:#667085;--bg:#f5f7fb}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:var(--navy);color:white;padding:18px 5%;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font-weight:850;font-size:1.15rem}.brand span{color:var(--gold)}
+main{max-width:1050px;margin:auto;padding:24px 5%}
+.hero{background:linear-gradient(125deg,#071b3a,#123b70);color:white;padding:36px 5%}.hero h1{font-size:clamp(2rem,5vw,3rem);margin:0 0 8px}
+.panel,.card{background:white;border:1px solid #e7ebf2;border-radius:16px;padding:18px;margin:16px 0;box-shadow:0 4px 14px #0c1e3b08}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}input,select,textarea{width:100%;padding:12px;border:1px solid #d6dce6;border-radius:10px;font:inherit;margin:5px 0}
+textarea{min-height:90px}button{border:0;border-radius:10px;padding:12px 16px;background:var(--gold);font-weight:750;cursor:pointer;margin:5px 5px 5px 0}
+button.secondary{background:#e9eef6}button:disabled{opacity:.55;cursor:not-allowed}
+small,.muted{color:var(--muted)}.status{padding:10px 12px;background:#fff8dd;border-radius:10px;margin:10px 0}.hidden{display:none}
+.listings{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.tag{display:inline-block;background:#fff5cc;color:#624900;padding:5px 9px;border-radius:20px;font-size:.8rem;font-weight:700}
+footer{text-align:center;background:#06152d;color:#d5deec;padding:24px;margin-top:30px}
+@media(max-width:650px){.grid,.listings{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="brand">🇬🇭 Ghana <span>Services Hub</span></div><div id="accountStatus">Not signed in</div></header>
+<section class="hero"><h1>Find local services across Ghana.</h1><p>Discover service providers and list your own service. Listings appear publicly only after approval.</p></section>
+<main>
+<div class="panel">
+<h2>Connect this website</h2>
+<p class="muted">Before using the site, add your Supabase Project URL and Publishable key in the two settings below. These are browser-safe values. Never put a secret or service-role key here.</p>
+<label>Supabase Project URL</label><input id="projectUrl" placeholder="https://your-project.supabase.co">
+<label>Supabase Publishable key</label><input id="publishableKey" placeholder="sb_publishable_..." autocomplete="off">
+<button id="connectBtn">Connect</button>
+<p id="connectionMsg" class="status">Not connected yet.</p>
+</div>
+
+<div class="panel">
+<h2>Provider / customer account</h2>
+<div class="grid">
+<div><label>Email</label><input id="email" type="email" placeholder="you@example.com"></div>
+<div><label>Password</label><input id="password" type="password" placeholder="At least 8 characters"></div>
+</div>
+<button id="signupBtn" disabled>Create account</button>
+<button id="loginBtn" class="secondary" disabled>Log in</button>
+<button id="logoutBtn" class="secondary" disabled>Log out</button>
+<p id="authMsg" class="status">Connect Supabase first.</p>
+</div>
+
+<div class="panel">
+<h2>Create your provider profile</h2>
+<p class="muted">Only your display name, region and short bio are stored in the public profile table. Do not enter your home address or private information.</p>
+<div class="grid">
+<div><label>Display name / business name</label><input id="displayName" placeholder="Business or provider name"></div>
+<div><label>Region</label><select id="profileRegion"><option value="">Choose region</option><option>Greater Accra</option><option>Ashanti</option><option>Central</option><option>Western</option><option>Eastern</option><option>Bono</option><option>Bono East</option><option>Ahafo</option><option>Northern</option><option>Savannah</option><option>North East</option><option>Upper East</option><option>Upper West</option><option>Volta</option><option>Oti</option><option>Western North</option></select></div>
+</div>
+<label>Short description</label><textarea id="bio" placeholder="Describe your services briefly"></textarea>
+<button id="saveProfileBtn" disabled>Save profile</button>
+<p id="profileMsg" class="status">Sign in to save a profile.</p>
+</div>
+
+<div class="panel">
+<h2>List a service</h2>
+<div class="grid">
+<div><label>Service title</label><input id="serviceTitle" placeholder="e.g. Home plumbing repairs"></div>
+<div><label>Category</label><select id="serviceCategory"><option value="">Choose category</option><option>Plumbing</option><option>Electrical</option><option>Tutoring</option><option>Cleaning</option><option>Phone repair</option><option>Carpentry</option><option>Design</option><option>Transport</option><option>Other</option></select></div>
+<div><label>Region</label><select id="serviceRegion"><option value="">Choose region</option><option>Greater Accra</option><option>Ashanti</option><option>Central</option><option>Western</option><option>Eastern</option><option>Bono</option><option>Bono East</option><option>Ahafo</option><option>Northern</option><option>Savannah</option><option>North East</option><option>Upper East</option><option>Upper West</option><option>Volta</option><option>Oti</option><option>Western North</option></select></div>
+</div>
+<label>Description</label><textarea id="serviceDescription" placeholder="Explain what the service includes"></textarea>
+<button id="addServiceBtn" disabled>Submit listing for approval</button>
+<p id="serviceMsg" class="status">Sign in and save your provider profile first.</p>
+</div>
+
+<div class="panel">
+<h2>Browse approved services</h2>
+<div class="grid">
+<input id="searchText" placeholder="Search services or providers">
+<select id="filterRegion"><option value="">All regions</option><option>Greater Accra</option><option>Ashanti</option><option>Central</option><option>Western</option><option>Eastern</option><option>Bono</option><option>Bono East</option><option>Ahafo</option><option>Northern</option><option>Savannah</option><option>North East</option><option>Upper East</option><option>Upper West</option><option>Volta</option><option>Oti</option><option>Western North</option></select>
+</div>
+<button id="refreshBtn" class="secondary" disabled>Refresh listings</button>
+<div id="listingResults" class="listings"><p class="muted">Connect Supabase to load approved listings.</p></div>
+</div>
+<p class="status"><strong>Launch safety:</strong> This first connected version does not take payments or publish unapproved listings. Review and verify providers before approving them. Do not advertise anyone as “trusted” until checks are completed.</p>
+</main>
+<footer>Ghana Services Hub • Find • Connect • Get It Done</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+let supabaseClient=null, currentUser=null, profileSaved=false;
+const $=id=>document.getElementById(id);
+function msg(id,text){$(id).textContent=text}
+function setConnected(on){
+  ['signupBtn','loginBtn','refreshBtn'].forEach(id=>$(id).disabled=!on);
+  updateAuthControls();
+}
+function updateAuthControls(){
+  const signed=!!currentUser;
+  $('logoutBtn').disabled=!signed;
+  $('saveProfileBtn').disabled=!signed;
+  $('addServiceBtn').disabled=!signed||!profileSaved;
+  $('accountStatus').textContent=signed?'Signed in: '+currentUser.email:'Not signed in';
+}
+$('connectBtn').onclick=async()=>{
+  const url=$('projectUrl').value.trim().replace(/\/$/,'');
+  const key=$('publishableKey').value.trim();
+  if(!url.startsWith('https://')||!key){msg('connectionMsg','Enter the Project URL and Publishable key.');return}
+  try{
+    supabaseClient=window.supabase.createClient(url,key);
+    const {error}=await supabaseClient.from('services').select('id').eq('approved',true).limit(1);
+    if(error) throw error;
+    msg('connectionMsg','Connected successfully. Database access is working.');
+    setConnected(true);
+    const {data}=await supabaseClient.auth.getSession();
+    currentUser=data.session?.user||null;
+    updateAuthControls();
+    await loadListings();
+  }catch(e){supabaseClient=null;setConnected(false);msg('connectionMsg','Connection check failed: '+e.message+'. Check the URL, key, Data API and table permissions.')}
+};
+$('signupBtn').onclick=async()=>{
+  const email=$('email').value.trim(),password=$('password').value;
+  if(!email||password.length<8){msg('authMsg','Enter a valid email and a password of at least 8 characters.');return}
+  const {data,error}=await supabaseClient.auth.signUp({email,password});
+  if(error){msg('authMsg',error.message);return}
+  currentUser=data.user;
+  updateAuthControls();
+  msg('authMsg',data.session?'Account created and signed in.':'Account created. Check your email to confirm, then log in.');
+};
+$('loginBtn').onclick=async()=>{
+  const {data,error}=await supabaseClient.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+  if(error){msg('authMsg',error.message);return}
+  currentUser=data.user;profileSaved=false;updateAuthControls();
+  msg('authMsg','Logged in. Save or update your provider profile before submitting a listing.');
+};
+$('logoutBtn').onclick=async()=>{
+  const {error}=await supabaseClient.auth.signOut();
+  if(error){msg('authMsg',error.message);return}
+  currentUser=null;profileSaved=false;updateAuthControls();msg('authMsg','You are logged out.');
+};
+$('saveProfileBtn').onclick=async()=>{
+  const display_name=$('displayName').value.trim(),region=$('profileRegion').value,bio=$('bio').value.trim();
+  if(!display_name||!region){msg('profileMsg','Enter a display name and choose a region.');return}
+  const {error}=await supabaseClient.from('profiles').upsert({user_id:currentUser.id,display_name,region,bio});
+  if(error){msg('profileMsg',error.message);return}
+  profileSaved=true;updateAuthControls();msg('profileMsg','Profile saved. You can now submit a service listing.');
+};
+$('addServiceBtn').onclick=async()=>{
+  const title=$('serviceTitle').value.trim(),category=$('serviceCategory').value,region=$('serviceRegion').value,description=$('serviceDescription').value.trim();
+  if(!title||!category||!region||!description){msg('serviceMsg','Complete all service fields first.');return}
+  const {error}=await supabaseClient.from('services').insert({provider_id:currentUser.id,title,category,region,description,approved:false});
+  if(error){msg('serviceMsg',error.message);return}
+  msg('serviceMsg','Submitted successfully. Your listing is waiting for administrator approval.');
+  $('serviceTitle').value='';$('serviceDescription').value='';
+};
+async function loadListings(){
+  if(!supabaseClient)return;
+  const {data:services,error}=await supabaseClient.from('services').select('id,provider_id,title,category,description,region').eq('approved',true).order('created_at',{ascending:false});
+  if(error){$('listingResults').textContent='Could not load listings: '+error.message;return}
+  const ids=[...new Set((services||[]).map(s=>s.provider_id).filter(Boolean))];
+  let profiles=[];
+  if(ids.length){const result=await supabaseClient.from('profiles').select('user_id,display_name').in('user_id',ids);if(!result.error)profiles=result.data||[]}
+  const names=Object.fromEntries(profiles.map(p=>[p.user_id,p.display_name]));
+  const q=$('searchText').value.trim().toLowerCase(),region=$('filterRegion').value;
+  const filtered=(services||[]).filter(s=>(!region||s.region===region)&&(!q||[s.title,s.category,s.description,s.region,names[s.provider_id]||''].join(' ').toLowerCase().includes(q)));
+  const root=$('listingResults');root.innerHTML='';
+  if(!filtered.length){root.innerHTML='<p class="muted">No approved listings match your search yet.</p>';return}
+  filtered.forEach(s=>{
+    const article=document.createElement('article');article.className='card';
+    const tag=document.createElement('span');tag.className='tag';tag.textContent=s.category;
+    const h=document.createElement('h3');h.textContent=s.title;
+    const provider=document.createElement('p');provider.className='muted';provider.textContent=(names[s.provider_id]||'Provider')+' • '+s.region;
+    const desc=document.createElement('p');desc.textContent=s.description||'';
+    article.append(tag,h,provider,desc);root.append(article);
+  });
+}
+$('refreshBtn').onclick=loadListings;
+$('searchText').oninput=()=>{if(supabaseClient)loadListings()};
+$('filterRegion').onchange=()=>{if(supabaseClient)loadListings()};
+</script>
+</body>
+</html>
