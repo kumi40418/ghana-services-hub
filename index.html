@@ -174,5 +174,90 @@ $('refreshBtn').onclick=loadListings;
 $('searchText').oninput=()=>{if(supabaseClient)loadListings()};
 $('filterRegion').onchange=()=>{if(supabaseClient)loadListings()};
 </script>
+  <section class="panel" style="max-width:950px;margin:20px auto;padding:18px">
+  <h2>Send a Customer Request</h2>
+  <p>Tell service providers what help you need.</p>
+
+  <label>Service category</label>
+  <select id="requestCategory">
+    <option value="">Choose a category</option>
+    <option>Plumbing</option>
+    <option>Electrical</option>
+    <option>Tutoring</option>
+    <option>Cleaning</option>
+    <option>Phone repair</option>
+    <option>Carpentry</option>
+    <option>Design</option>
+    <option>Transport</option>
+    <option>Other</option>
+  </select>
+
+  <label>Your region</label>
+  <select id="requestRegion">
+    <option value="">Choose your region</option>
+    <option>Greater Accra</option>
+    <option>Ashanti</option>
+    <option>Central</option>
+    <option>Western</option>
+    <option>Eastern</option>
+    <option>Bono</option>
+    <option>Bono East</option>
+    <option>Ahafo</option>
+    <option>Northern</option>
+    <option>Savannah</option>
+    <option>North East</option>
+    <option>Upper East</option>
+    <option>Upper West</option>
+    <option>Volta</option>
+    <option>Oti</option>
+    <option>Western North</option>
+  </select>
+
+  <label>Describe the service you need</label>
+  <textarea id="requestDetails" placeholder="Explain what you need..."></textarea>
+
+  <button id="sendRequestBtn">Send Request</button>
+  <p id="requestMsg" class="status">Please sign in before sending a request.</p>
+</section>
+
+<script>
+document.getElementById('sendRequestBtn').onclick = async () => {
+  const category = document.getElementById('requestCategory').value;
+  const region = document.getElementById('requestRegion').value;
+  const details = document.getElementById('requestDetails').value.trim();
+  const status = document.getElementById('requestMsg');
+
+  if (!supabaseClient || !currentUser) {
+    status.textContent = 'Please connect and sign in first.';
+    return;
+  }
+
+  if (!category || !region || !details) {
+    status.textContent = 'Please complete all fields.';
+    return;
+  }
+
+  const message =
+    'Category: ' + category +
+    ' | Region: ' + region +
+    ' | Details: ' + details;
+
+  const { error } = await supabaseClient
+    .from('requests')
+    .insert({
+      customer_id: currentUser.id,
+      provider_id: null,
+      message: message
+    });
+
+  if (error) {
+    status.textContent = 'Request failed: ' + error.message;
+    return;
+  }
+
+  status.textContent = 'Your request was sent successfully!';
+  document.getElementById('requestDetails').value = '';
+};
+</script>
 </body>
 </html>
